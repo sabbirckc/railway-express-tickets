@@ -1,0 +1,458 @@
+openapi: 3.0.3
+info:
+  title: Railway Ticket Booking System API
+  description: Production-oriented REST API for intercity railway ticket booking (Bangladesh Railway context).
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development API Server
+
+components:
+  securitySchemes:
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+
+  schemas:
+    ApiError:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - timestamp
+          properties:
+            code:
+              type: string
+              example: SEAT_ALREADY_HELD
+            message:
+              type: string
+              example: Seat #14 is already held by another passenger
+            details:
+              nullable: true
+            timestamp:
+              type: string
+              format: date-time
+            traceId:
+              type: string
+              example: req-9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [passenger, operator, admin]
+
+    Station:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: DA
+        name:
+          type: string
+          example: Dhaka Kamalapur
+        city:
+          type: string
+          example: Dhaka
+        division:
+          type: string
+          example: Dhaka
+
+    TripSearchResult:
+      type: object
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        trainNumber:
+          type: string
+          example: "701"
+        trainName:
+          type: string
+          example: Suborno Express
+        origin:
+          $ref: '#/components/schemas/Station'
+        destination:
+          $ref: '#/components/schemas/Station'
+        departureTime:
+          type: string
+          format: date-time
+        arrivalTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          example: 315
+        baseFare:
+          type: number
+          format: float
+          example: 450.00
+        totalSeats:
+          type: integer
+          example: 100
+        availableSeats:
+          type: integer
+          example: 84
+        status:
+          type: string
+          example: SCHEDULED
+
+    SeatStatus:
+      type: object
+      properties:
+        seatNumber:
+          type: integer
+          minimum: 1
+          maximum: 100
+        seatLabel:
+          type: string
+          example: "14"
+        status:
+          type: string
+          enum: [AVAILABLE, HELD, BOOKED]
+
+    SeatMapResponse:
+      type: object
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        totalSeats:
+          type: integer
+          example: 100
+        availableCount:
+          type: integer
+          example: 84
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatStatus'
+
+    HoldRequest:
+      type: object
+      required:
+        - tripId
+        - seatNumbers
+        - passengers
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        seatNumbers:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 100
+        passengers:
+          type: array
+          items:
+            type: object
+            required:
+              - fullName
+              - age
+            properties:
+              fullName:
+                type: string
+              age:
+                type: integer
+              gender:
+                type: string
+                enum: [MALE, FEMALE, OTHER]
+
+    HoldResponse:
+      type: object
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        bookingRef:
+          type: string
+          example: BK-8F12D4
+        tripId:
+          type: string
+          format: uuid
+        seatNumbers:
+          type: array
+          items:
+            type: integer
+        totalAmount:
+          type: number
+          format: float
+          example: 900.00
+        status:
+          type: string
+          example: PENDING
+        expiresAt:
+          type: string
+          format: date-time
+        holdDurationSeconds:
+          type: integer
+          example: 600
+
+    CheckoutRequest:
+      type: object
+      required:
+        - bookingId
+        - provider
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+        provider:
+          type: string
+          enum: [SIMULATED]
+        simulateFailure:
+          type: boolean
+          default: false
+        testCardNumber:
+          type: string
+
+    CheckoutResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        bookingId:
+          type: string
+          format: uuid
+        bookingRef:
+          type: string
+          example: BK-8F12D4
+        status:
+          type: string
+          example: COMPLETED
+        amount:
+          type: number
+          format: float
+          example: 900.00
+        transactionRef:
+          type: string
+          example: TXN-SIM-2026-928192
+        tickets:
+          type: array
+          items:
+            type: object
+            properties:
+              ticketNumber:
+                type: string
+                example: TKT-2026-001928
+              seatNumber:
+                type: integer
+                example: 14
+              passengerName:
+                type: string
+                example: Rahim Ahmed
+
+paths:
+  /auth/register:
+    post:
+      summary: Register Passenger Account
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                fullName: { type: string }
+                phone: { type: string }
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Validation error
+        '409':
+          description: Email already registered
+
+  /auth/login:
+    post:
+      summary: Login User
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login successful (Session cookie set)
+        '401':
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      summary: Logout User
+      tags: [Authentication]
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Logged out successfully
+
+  /auth/me:
+    get:
+      summary: Get Current Authenticated User
+      tags: [Authentication]
+      security:
+        - CookieAuth: []
+      responses:
+        '200':
+          description: Current user profile
+        '401':
+          description: Unauthorized
+
+  /search/trips:
+    get:
+      summary: Search Point-to-Point Train Trips
+      tags: [Search]
+      parameters:
+        - name: originCode
+          in: query
+          required: true
+          schema: { type: string }
+          example: DA
+        - name: destinationCode
+          in: query
+          required: true
+          schema: { type: string }
+          example: CTG
+        - name: journeyDate
+          in: query
+          required: true
+          schema: { type: string, format: date }
+          example: "2026-12-05"
+      responses:
+        '200':
+          description: List of available trips matching route and date
+
+  /trips/{tripId}/seats:
+    get:
+      summary: Get 100-Seat Availability Matrix
+      tags: [Seat Availability]
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Visual 100-seat occupancy matrix
+        '404':
+          description: Trip not found
+
+  /reservations/hold:
+    post:
+      summary: Acquire 10-Minute Seat Hold
+      tags: [Reservations]
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldRequest'
+      responses:
+        '201':
+          description: Seat hold created with 10-minute expiration
+        '409':
+          description: Seat already held or booked by another transaction
+
+  /payments/checkout:
+    post:
+      summary: Process Payment for Booking
+      tags: [Payments]
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Payment successful, tickets issued
+        '402':
+          description: Simulated payment declined
+        '422':
+          description: Booking hold expired
+
+  /tickets/{ticketNumber}:
+    get:
+      summary: Get Ticket Details
+      tags: [Tickets]
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: ticketNumber
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Digital ticket details and QR hash
+        '404':
+          description: Ticket not found
+
+  /admin/operator/trips/{tripId}/manifest:
+    get:
+      summary: Get Passenger Manifest for Trip
+      tags: [Admin & Operator]
+      security:
+        - CookieAuth: []
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Passenger manifest roster
+        '403':
+          description: Forbidden (Requires operator or admin role)
