@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: "Trains", href: "#trains" },
   { label: "Routes", href: "#routes" },
   { label: "About", href: "#about" },
+  { label: "Dashboard", href: "/dashboard" },
 ] as const;
 
 export function Navbar() {

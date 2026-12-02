@@ -15,10 +15,10 @@ if (process.env.NODE_ENV !== "production") {
   globalForMongo.betterAuthMongoClient = client;
 }
 
-const db = client.db(env.dbName);
+export const authDb = client.db(env.dbName);
 
 export const auth = betterAuth({
-  database: mongodbAdapter(db, { client }),
+  database: mongodbAdapter(authDb, { client }),
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
