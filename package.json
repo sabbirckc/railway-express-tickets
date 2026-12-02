@@ -31,6 +31,7 @@
   "homepage": "https://github.com/sabbirckc/railway-express-tickets#readme",
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "cors": "^2.8.6",
@@ -38,6 +39,7 @@
     "express": "^5.3.0",
     "lucide-react": "^1.85.0",
     "mongodb": "^7.9.1",
+    "motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
