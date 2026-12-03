@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeftRight,
@@ -31,8 +32,7 @@ const STATIONS = [
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 export function HeroSection() {
-  const fromSelectRef = useRef<HTMLSelectElement>(null);
-  const searchCardRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   const [fromStation, setFromStation] = useState<string>(STATIONS[0]);
   const [toStation, setToStation] = useState<string>(STATIONS[1]);
@@ -47,9 +47,8 @@ export function HeroSection() {
     setToStation(fromStation);
   };
 
-  const handleFocusSearch = () => {
-    searchCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    fromSelectRef.current?.focus();
+  const handleGoToSearch = () => {
+    router.push("/search");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -58,11 +57,13 @@ export function HeroSection() {
       setSearchSummary("Please select two different stations for origin and destination.");
       return;
     }
-    setSearchSummary(
-      `Showing schedules from ${fromStation} to ${toStation} on ${journeyDate} for ${passengers} ${
-        passengers === 1 ? "passenger" : "passengers"
-      }.`
-    );
+    const params = new URLSearchParams({
+      from: fromStation,
+      to: toStation,
+      date: journeyDate,
+      passengers: String(passengers),
+    });
+    router.push(`/search?${params.toString()}`);
   };
 
   return (
@@ -122,7 +123,7 @@ export function HeroSection() {
             >
               <Button
                 type="button"
-                onClick={handleFocusSearch}
+                onClick={handleGoToSearch}
                 className="group h-11 rounded-xl bg-[#0F2140] px-5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#16305B] active:scale-[0.98]"
               >
                 <span>Search Trains</span>
@@ -216,7 +217,6 @@ export function HeroSection() {
 
         {/* Modern Segmented Search Dock */}
         <motion.div
-          ref={searchCardRef}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.28, ease: EASE_OUT }}
@@ -236,7 +236,6 @@ export function HeroSection() {
                 From Station
               </label>
               <select
-                ref={fromSelectRef}
                 id="from-station"
                 value={fromStation}
                 onChange={(e) => setFromStation(e.target.value)}

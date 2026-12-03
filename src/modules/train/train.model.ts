@@ -9,6 +9,12 @@ export interface Train {
   trainNumber: string;
   trainName: string;
   trainType: TrainType;
+  origin?: string;
+  destination?: string;
+  departureTime?: string;
+  arrivalTime?: string;
+  ticketPrice?: number;
+  seatNumbers?: string;
   totalCoaches: number;
   totalSeats: number;
   isActive: boolean;

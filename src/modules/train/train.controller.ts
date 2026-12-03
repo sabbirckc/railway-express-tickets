@@ -93,11 +93,40 @@ const createTrain = async (req: AuthenticatedRequest, res: Response) => {
   }
 
   const isActive = typeof body.isActive === 'boolean' ? body.isActive : true;
+  const origin =
+    typeof body.origin === 'string' && body.origin.trim()
+      ? body.origin.trim()
+      : 'Dhaka (Kamalapur)';
+  const destination =
+    typeof body.destination === 'string' ? body.destination.trim() : '';
+  const departureTime =
+    typeof body.departureTime === 'string' ? body.departureTime.trim() : '';
+  const arrivalTime =
+    typeof body.arrivalTime === 'string' ? body.arrivalTime.trim() : '';
+  const ticketPrice =
+    body.ticketPrice !== undefined && Number.isFinite(Number(body.ticketPrice))
+      ? Number(body.ticketPrice)
+      : 450;
+  const seatNumbers =
+    typeof body.seatNumbers === 'string' && body.seatNumbers.trim()
+      ? body.seatNumbers.trim()
+      : `1 - ${totalSeats}`;
+
+  if (ticketPrice < 0) {
+    res.status(400).send({ error: 'ticketPrice must be zero or positive' });
+    return;
+  }
 
   const train = await trainService.create({
     trainNumber,
     trainName,
     trainType,
+    origin,
+    destination: destination || undefined,
+    departureTime: departureTime || undefined,
+    arrivalTime: arrivalTime || undefined,
+    ticketPrice,
+    seatNumbers,
     totalCoaches,
     totalSeats,
     isActive,
@@ -185,6 +214,30 @@ const updateTrain = async (req: AuthenticatedRequest, res: Response) => {
     updates.isActive = body.isActive;
   }
 
+  if (typeof body.origin === 'string') {
+    updates.origin = body.origin.trim();
+  }
+  if (typeof body.destination === 'string') {
+    updates.destination = body.destination.trim();
+  }
+  if (typeof body.departureTime === 'string') {
+    updates.departureTime = body.departureTime.trim();
+  }
+  if (typeof body.arrivalTime === 'string') {
+    updates.arrivalTime = body.arrivalTime.trim();
+  }
+  if (body.ticketPrice !== undefined) {
+    const ticketPrice = Number(body.ticketPrice);
+    if (!Number.isFinite(ticketPrice) || ticketPrice < 0) {
+      res.status(400).send({ error: 'ticketPrice must be zero or positive' });
+      return;
+    }
+    updates.ticketPrice = ticketPrice;
+  }
+  if (typeof body.seatNumbers === 'string') {
+    updates.seatNumbers = body.seatNumbers.trim();
+  }
+
   if (Object.keys(updates).length === 0) {
     res.status(400).send({ error: 'No valid fields provided for update' });
     return;
@@ -240,11 +293,21 @@ const createDummyTrain = async (req: AuthenticatedRequest, res: Response) => {
 
   const baseName =
     DUMMY_TRAIN_NAMES[Math.floor(Math.random() * DUMMY_TRAIN_NAMES.length)];
+  const destinations = ['Chattogram', 'Sylhet', 'Rajshahi', 'Khulna', "Cox's Bazar"];
+  const destination = destinations[Math.floor(Math.random() * destinations.length)];
+  const prices = [450, 550, 650, 750, 850];
+  const ticketPrice = prices[Math.floor(Math.random() * prices.length)];
 
   const train = await trainService.create({
     trainNumber,
     trainName: `${baseName} ${trainNumber}`,
     trainType: 'INTERCITY',
+    origin: 'Dhaka (Kamalapur)',
+    destination,
+    departureTime: '07:00 AM',
+    arrivalTime: '12:30 PM',
+    ticketPrice,
+    seatNumbers: '1 - 100',
     totalCoaches: 2,
     totalSeats: 100,
     isActive: true,

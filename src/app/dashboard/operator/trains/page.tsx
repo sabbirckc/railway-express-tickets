@@ -19,6 +19,12 @@ interface OperatorTrain {
   trainNumber: string;
   trainName: string;
   trainType: string;
+  origin?: string;
+  destination?: string;
+  departureTime?: string;
+  arrivalTime?: string;
+  ticketPrice?: number;
+  seatNumbers?: string;
   totalCoaches: number;
   totalSeats: number;
   isActive: boolean;
@@ -177,8 +183,8 @@ export default function OperatorTrainsPage() {
                 <thead className="border-b border-slate-200/80 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-5 py-3.5">Train</th>
-                    <th className="px-5 py-3.5">Type</th>
-                    <th className="px-5 py-3.5">Capacity</th>
+                    <th className="px-5 py-3.5">Destination &amp; Time</th>
+                    <th className="px-5 py-3.5">Price &amp; Seats</th>
                     <th className="px-5 py-3.5">Status</th>
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
@@ -195,19 +201,27 @@ export default function OperatorTrainsPage() {
                             <p className="font-medium text-[#0F2140]">
                               {train.trainName}
                             </p>
-                            <p className="text-xs text-slate-500">
-                              Train #{train.trainNumber}
-                            </p>
+                            <Badge variant="outline" className="mt-1 text-[10px] font-medium">
+                              {train.trainType}
+                            </Badge>
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5">
-                        <Badge variant="outline" className="text-xs font-medium">
-                          {train.trainType}
-                        </Badge>
+                      <td className="px-5 py-3.5 text-xs">
+                        <p className="font-medium text-[#0F2140]">
+                          {train.origin ?? "Dhaka"} &rarr; {train.destination ?? "—"}
+                        </p>
+                        <p className="mt-0.5 text-slate-500">
+                          {train.departureTime ?? "—"} &ndash; {train.arrivalTime ?? "—"}
+                        </p>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-600">
-                        {train.totalCoaches} coaches &bull; {train.totalSeats} seats
+                      <td className="px-5 py-3.5 text-xs">
+                        <p className="font-semibold text-[#059669]">
+                          ৳{train.ticketPrice ?? 450}
+                        </p>
+                        <p className="mt-0.5 text-slate-500">
+                          Seats: {train.seatNumbers ?? `1 - ${train.totalSeats}`}
+                        </p>
                       </td>
                       <td className="px-5 py-3.5">
                         <Badge

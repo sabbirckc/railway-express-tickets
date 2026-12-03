@@ -5,6 +5,8 @@ import Link from "next/link";
 import {
   ArrowRight,
   Armchair,
+  Clock,
+  MapPin,
   RefreshCw,
   Search,
   TrainFront,
@@ -27,6 +29,12 @@ interface PublicTrain {
   trainNumber: string;
   trainName: string;
   trainType: string;
+  origin?: string;
+  destination?: string;
+  departureTime?: string;
+  arrivalTime?: string;
+  ticketPrice?: number;
+  seatNumbers?: string;
   totalCoaches: number;
   totalSeats: number;
   isActive: boolean;
@@ -219,19 +227,34 @@ export default function PassengerTrainsPage() {
                   <CardTitle className="mt-3 text-lg text-[#0F2140]">
                     {train.trainName}
                   </CardTitle>
-                  <CardDescription>
-                    Train Number {train.trainNumber}
+                  <CardDescription className="flex items-center gap-1.5">
+                    <MapPin className="size-3.5 text-[#059669]" />
+                    <span>
+                      {train.origin ?? "Dhaka (Kamalapur)"} &rarr;{" "}
+                      {train.destination ?? "Chattogram"}
+                    </span>
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3">
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-slate-400" />
+                      {train.departureTime ?? "07:00 AM"} &ndash;{" "}
+                      {train.arrivalTime ?? "12:30 PM"}
+                    </span>
+                    <span className="text-sm font-semibold text-[#059669]">
+                      ৳{train.ticketPrice ?? 450}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-slate-600">
                     <Badge variant="outline" className="font-medium">
                       {train.trainType.replace("_", " ")}
                     </Badge>
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#0F2140]">
                       <Armchair className="size-3.5 text-[#059669]" />
-                      {train.totalCoaches} coaches &bull; {train.totalSeats} seats
+                      Seats {train.seatNumbers ?? `1 - ${train.totalSeats}`}
                     </span>
                   </div>
 

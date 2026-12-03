@@ -32,6 +32,12 @@ export default function NewTrainPage() {
   const [trainNumber, setTrainNumber] = useState("");
   const [trainName, setTrainName] = useState("");
   const [trainType, setTrainType] = useState<(typeof TRAIN_TYPES)[number]>("INTERCITY");
+  const [origin, setOrigin] = useState("Dhaka (Kamalapur)");
+  const [destination, setDestination] = useState("");
+  const [departureTime, setDepartureTime] = useState("07:00 AM");
+  const [arrivalTime, setArrivalTime] = useState("12:30 PM");
+  const [ticketPrice, setTicketPrice] = useState("450");
+  const [seatNumbers, setSeatNumbers] = useState("1 - 100");
   const [totalCoaches, setTotalCoaches] = useState("2");
   const [totalSeats, setTotalSeats] = useState("100");
   const [isActive, setIsActive] = useState(true);
@@ -54,6 +60,12 @@ export default function NewTrainPage() {
           trainNumber: trainNumber.trim(),
           trainName: trainName.trim(),
           trainType,
+          origin: origin.trim(),
+          destination: destination.trim(),
+          departureTime: departureTime.trim(),
+          arrivalTime: arrivalTime.trim(),
+          ticketPrice: Number(ticketPrice),
+          seatNumbers: seatNumbers.trim(),
           totalCoaches: Number(totalCoaches),
           totalSeats: Number(totalSeats),
           isActive,
@@ -194,6 +206,80 @@ export default function NewTrainPage() {
                 onChange={(e) => setTrainName(e.target.value)}
                 placeholder="Suborno Express"
               />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="origin">Origin</Label>
+                <Input
+                  id="origin"
+                  required
+                  value={origin}
+                  onChange={(e) => setOrigin(e.target.value)}
+                  placeholder="Dhaka (Kamalapur)"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="destination">Destination</Label>
+                <Input
+                  id="destination"
+                  required
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                  placeholder="Chattogram"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="departure-time">Departure Time</Label>
+                <Input
+                  id="departure-time"
+                  required
+                  value={departureTime}
+                  onChange={(e) => setDepartureTime(e.target.value)}
+                  placeholder="07:00 AM"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="arrival-time">Arrival Time</Label>
+                <Input
+                  id="arrival-time"
+                  required
+                  value={arrivalTime}
+                  onChange={(e) => setArrivalTime(e.target.value)}
+                  placeholder="12:30 PM"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="ticket-price">Ticket Price (BDT)</Label>
+                <Input
+                  id="ticket-price"
+                  type="number"
+                  min={0}
+                  required
+                  value={ticketPrice}
+                  onChange={(e) => setTicketPrice(e.target.value)}
+                  placeholder="450"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="seat-numbers">Seat Numbers</Label>
+                <Input
+                  id="seat-numbers"
+                  required
+                  value={seatNumbers}
+                  onChange={(e) => setSeatNumbers(e.target.value)}
+                  placeholder="1 - 100"
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
