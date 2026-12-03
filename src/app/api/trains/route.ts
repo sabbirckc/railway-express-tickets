@@ -15,10 +15,10 @@ export async function GET(request: Request) {
     const query: Record<string, unknown> = { isActive: true };
 
     if (from) {
-      query.origin = new RegExp(`^${escapeRegex(from)}$`, "i");
+      query.origin = new RegExp(escapeRegex(from), "i");
     }
     if (to) {
-      query.destination = new RegExp(`^${escapeRegex(to)}$`, "i");
+      query.destination = new RegExp(escapeRegex(to), "i");
     }
     if (Number.isInteger(passengersRaw) && passengersRaw > 0) {
       query.totalSeats = { $gte: passengersRaw };

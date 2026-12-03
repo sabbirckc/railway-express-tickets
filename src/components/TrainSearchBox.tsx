@@ -26,13 +26,20 @@ export const STATIONS = [
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
+export interface TrainSearchValues {
+  from: string;
+  to: string;
+  date: string;
+  passengers: number;
+}
+
 interface TrainSearchBoxProps {
   initialFrom?: string;
   initialTo?: string;
   initialDate?: string;
   initialPassengers?: number;
   className?: string;
-  onSearch?: () => void;
+  onSearch?: (values: TrainSearchValues) => void;
 }
 
 export function TrainSearchBox({
@@ -62,17 +69,29 @@ export function TrainSearchBox({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (fromStation === toStation) {
+    const trimmedFrom = fromStation.trim();
+    const trimmedTo = toStation.trim();
+
+    if (
+      trimmedFrom &&
+      trimmedTo &&
+      trimmedFrom.toLowerCase() === trimmedTo.toLowerCase()
+    ) {
       setErrorMessage(
-        "Please select two different stations for origin and destination."
+        "Please enter different stations for origin and destination."
       );
       return;
     }
     setErrorMessage(null);
-    onSearch?.();
+    onSearch?.({
+      from: trimmedFrom,
+      to: trimmedTo,
+      date: journeyDate,
+      passengers,
+    });
     const params = new URLSearchParams({
-      from: fromStation,
-      to: toStation,
+      from: trimmedFrom,
+      to: trimmedTo,
       date: journeyDate,
       passengers: String(passengers),
     });
@@ -102,18 +121,15 @@ export function TrainSearchBox({
             <MapPin className="size-3 text-[#0F2140]" />
             From Station
           </label>
-          <select
+          <input
             id="from-station"
+            type="text"
+            list="station-suggestions"
             value={fromStation}
             onChange={(e) => setFromStation(e.target.value)}
-            className="w-full cursor-pointer appearance-none bg-transparent text-sm font-semibold text-[#0F2140] focus:outline-none"
-          >
-            {STATIONS.map((station) => (
-              <option key={station} value={station}>
-                {station}
-              </option>
-            ))}
-          </select>
+            placeholder="e.g. Dhaka"
+            className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+          />
         </div>
 
         {/* Swap Button */}
@@ -145,19 +161,22 @@ export function TrainSearchBox({
             <MapPin className="size-3 text-[#059669]" />
             To Station
           </label>
-          <select
+          <input
             id="to-station"
+            type="text"
+            list="station-suggestions"
             value={toStation}
             onChange={(e) => setToStation(e.target.value)}
-            className="w-full cursor-pointer appearance-none bg-transparent text-sm font-semibold text-[#0F2140] focus:outline-none"
-          >
-            {STATIONS.map((station) => (
-              <option key={station} value={station}>
-                {station}
-              </option>
-            ))}
-          </select>
+            placeholder="e.g. Chattogram"
+            className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+          />
         </div>
+
+        <datalist id="station-suggestions">
+          {STATIONS.map((station) => (
+            <option key={station} value={station} />
+          ))}
+        </datalist>
 
         {/* Journey Date */}
         <div className="rounded-xl px-3 py-2 transition-colors hover:bg-slate-50/80 md:col-span-2 md:border-r md:border-slate-200/80 md:px-4">
