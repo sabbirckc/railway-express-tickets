@@ -6,6 +6,7 @@ import {
   Armchair,
   ArrowRight,
   Calendar,
+  Check,
   Clock,
   MapPin,
   RefreshCw,
@@ -26,6 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cn } from "cn";
 
 interface SearchTrainResult {
   _id: string;
@@ -66,14 +68,19 @@ export function SearchPageBox() {
       : 1;
 
   const [trains, setTrains] = useState<SearchTrainResult[]>([]);
+  const [selectedTrainId, setSelectedTrainId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(hasSearchQuery);
   const [isLoading, setIsLoading] = useState(hasSearchQuery);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedTrain =
+    trains.find((train) => train._id === selectedTrainId) ?? null;
 
   const loadFilteredTrains = useCallback(async (values: TrainSearchValues) => {
     setHasSearched(true);
     setIsLoading(true);
     setError(null);
+    setSelectedTrainId(null);
 
     try {
       const params = new URLSearchParams({
@@ -121,6 +128,7 @@ export function SearchPageBox() {
       .then((data) => {
         if (!cancelled) {
           setTrains(data);
+          setSelectedTrainId(null);
           setHasSearched(true);
           setError(null);
         }
@@ -204,6 +212,62 @@ export function SearchPageBox() {
             </CardContent>
           </Card>
 
+          {/* Selected Train Summary */}
+          {selectedTrain && (
+            <Card className="border-[#059669] bg-emerald-50/40 shadow-sm">
+              <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Badge className="bg-[#059669] text-white">
+                      Selected Train
+                    </Badge>
+                    <span className="text-xs font-semibold text-slate-500">
+                      #{selectedTrain.trainNumber}
+                    </span>
+                  </div>
+                  <p className="text-lg font-semibold text-[#0F2140]">
+                    {selectedTrain.trainName}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <span>
+                      {selectedTrain.origin ?? "Dhaka (Kamalapur)"} &rarr;{" "}
+                      {selectedTrain.destination ?? "Chattogram"}
+                    </span>
+                    <span>
+                      {selectedTrain.departureTime ?? "07:00 AM"} &ndash;{" "}
+                      {selectedTrain.arrivalTime ?? "12:30 PM"}
+                    </span>
+                    <span>{date}</span>
+                    <span>
+                      {passengers} {passengers === 1 ? "seat" : "seats"} &bull;{" "}
+                      <strong className="text-[#059669]">
+                        ৳{(selectedTrain.ticketPrice ?? 450) * passengers}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSelectedTrainId(null)}
+                    className="h-9 rounded-lg text-xs"
+                  >
+                    Change
+                  </Button>
+                  <Button
+                    type="button"
+                    className="h-9 gap-1.5 rounded-lg bg-[#059669] px-4 text-xs font-semibold text-white hover:bg-[#047857]"
+                  >
+                    <span>Continue to Seats</span>
+                    <ArrowRight className="size-3.5" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {error && (
             <div
               role="alert"
@@ -238,10 +302,17 @@ export function SearchPageBox() {
               {trains.map((train) => {
                 const unitPrice = train.ticketPrice ?? 450;
                 const totalPrice = unitPrice * passengers;
+                const isSelected = selectedTrainId === train._id;
+
                 return (
                   <Card
                     key={train._id}
-                    className="transition-all hover:border-slate-300 hover:shadow-sm"
+                    onClick={() => setSelectedTrainId(train._id)}
+                    className={cn(
+                      "cursor-pointer transition-all hover:border-slate-300 hover:shadow-sm",
+                      isSelected &&
+                        "border-[#059669] ring-2 ring-[#059669]/20"
+                    )}
                   >
                     <CardHeader className="flex flex-col gap-4 pb-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-start gap-3.5">
@@ -256,11 +327,17 @@ export function SearchPageBox() {
                             <Badge variant="outline" className="text-[11px] font-medium">
                               {train.trainType.replace("_", " ")}
                             </Badge>
+                            {isSelected && (
+                              <Badge className="bg-emerald-50 text-[11px] text-[#059669]">
+                                Selected
+                              </Badge>
+                            )}
                           </div>
                           <CardDescription className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                            <span className="inline-flex items-center gap-1 text-[#0F2140]">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#0F2140]">
                               <MapPin className="size-3.5 text-[#059669]" />
-                              {train.origin ?? from} &rarr; {train.destination ?? to}
+                              {train.origin ?? "Dhaka (Kamalapur)"} &rarr;{" "}
+                              {train.destination ?? "Chattogram"}
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <Clock className="size-3.5 text-slate-400" />
@@ -269,7 +346,8 @@ export function SearchPageBox() {
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <Armchair className="size-3.5 text-[#059669]" />
-                              Seats {train.seatNumbers ?? `1 - ${train.totalSeats}`}
+                              {train.totalCoaches} coaches &bull; Seats{" "}
+                              {train.seatNumbers ?? `1 - ${train.totalSeats}`}
                             </span>
                           </CardDescription>
                         </div>
@@ -287,10 +365,28 @@ export function SearchPageBox() {
                         </div>
                         <Button
                           type="button"
-                          className="h-9 gap-1.5 rounded-lg bg-[#0F2140] px-4 text-xs font-semibold text-white hover:bg-[#16305B]"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedTrainId(train._id);
+                          }}
+                          className={cn(
+                            "h-9 gap-1.5 rounded-lg px-4 text-xs font-semibold text-white",
+                            isSelected
+                              ? "bg-[#059669] hover:bg-[#047857]"
+                              : "bg-[#0F2140] hover:bg-[#16305B]"
+                          )}
                         >
-                          <span>Select Seats</span>
-                          <ArrowRight className="size-3.5" />
+                          {isSelected ? (
+                            <>
+                              <Check className="size-3.5" />
+                              <span>Selected</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Select Train</span>
+                              <ArrowRight className="size-3.5" />
+                            </>
+                          )}
                         </Button>
                       </div>
                     </CardHeader>
