@@ -10,17 +10,20 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "cn";
 
-const NAV_ITEMS = [
-  { label: "Home", href: "#home" },
-  { label: "Trains", href: "#trains" },
-  { label: "Routes", href: "#routes" },
-  { label: "About", href: "#about" },
-  { label: "Dashboard", href: "/dashboard" },
+const PUBLIC_NAV_ITEMS = [
+  { label: "Home", href: "/" },
+  { label: "Trains", href: "/trains" },
+  { label: "Routes", href: "/#routes" },
+  { label: "About", href: "/#about" },
 ] as const;
 
 export function Navbar() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+
+  const navItems = session?.user
+    ? [...PUBLIC_NAV_ITEMS, { label: "Dashboard", href: "/dashboard" }]
+    : PUBLIC_NAV_ITEMS;
 
   const [activeItem, setActiveItem] = useState<string>("Home");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -57,7 +60,7 @@ export function Navbar() {
           aria-label="Primary navigation"
           className="hidden items-center gap-1 rounded-full border border-slate-200/70 bg-slate-50/70 p-1 md:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = activeItem === item.label;
             return (
               <Link
@@ -159,7 +162,7 @@ export function Navbar() {
           >
             <div className="px-4 pb-5 pt-3">
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => {
+                {navItems.map((item) => {
                   const isActive = activeItem === item.label;
                   return (
                     <Link

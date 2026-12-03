@@ -1,21 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowLeft, Menu, TrainFront, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  LogOut,
+  Menu,
+  TrainFront,
+  X,
+} from "lucide-react";
 import { UserAvatar } from "@/components/UserAvatar";
-import { ADMIN_NAV_LINKS } from "@/lib/admin-nav";
+import {
+  DASHBOARD_NAV_LINKS,
+  getNavLinksForRole,
+  isPathAllowedForRole,
+} from "@/lib/admin-nav";
 import { authClient } from "@/lib/auth-client";
+import type { SessionUser } from "@/lib/auth-session";
 import { cn } from "cn";
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  user,
+  children,
+}: {
+  user: SessionUser;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
-  const { data: session } = authClient.useSession();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const visibleLinks = getNavLinksForRole(user.role);
+  const isAllowed = isPathAllowedForRole(pathname, user.role);
+
+  useEffect(() => {
+    if (!isAllowed) {
+      router.replace("/dashboard");
+    }
+  }, [isAllowed, router]);
+
   const currentTitle =
-    ADMIN_NAV_LINKS.find((item) => item.href === pathname)?.label ?? "Admin Dashboard";
+    DASHBOARD_NAV_LINKS.find((item) => item.href === pathname)?.label ??
+    "Dashboard";
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    router.push("/signin");
+    router.refresh();
+  };
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
@@ -33,8 +66,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <span className="block text-sm font-semibold tracking-tight text-[#0F2140]">
               Railway Express
             </span>
-            <span className="block text-[11px] font-medium text-slate-500">
-              Admin Console
+            <span className="block text-[11px] font-medium capitalize text-slate-500">
+              {user.role} Console
             </span>
           </div>
         </Link>
@@ -48,12 +81,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      {/* Navigation Links */}
-      <nav aria-label="Admin dashboard navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      {/* Role-Filtered Navigation Links */}
+      <nav
+        aria-label="Dashboard navigation"
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
+      >
         <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Management
+          {user.role} Menu
         </p>
-        {ADMIN_NAV_LINKS.map((item) => {
+        {visibleLinks.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
           return (
@@ -80,8 +116,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      {/* Footer Link */}
-      <div className="border-t border-slate-200/80 p-3">
+      {/* Footer Actions */}
+      <div className="space-y-1 border-t border-slate-200/80 p-3">
         <Link
           href="/"
           className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F2140]"
@@ -89,6 +125,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <ArrowLeft className="size-4" />
           <span>Back to Home</span>
         </Link>
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-[#0F2140]"
+        >
+          <LogOut className="size-4" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </div>
   );
@@ -130,33 +174,20 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            {session?.user ? (
-              <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/80 py-1 pl-1.5 pr-3 text-xs">
-                <UserAvatar
-                  src={session.user.image}
-                  name={session.user.name}
-                  className="size-6"
-                />
-                <span className="hidden font-medium text-[#0F2140] sm:inline">
-                  {session.user.name}
-                </span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-[#059669]">
-                  {session.user.role ?? "passenger"}
-                </span>
-              </div>
-            ) : (
-              <Link
-                href="/signin"
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#0F2140] hover:bg-slate-50"
-              >
-                Sign In
-              </Link>
-            )}
+          <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50/80 py-1 pl-1.5 pr-3 text-xs">
+            <UserAvatar src={user.image} name={user.name} className="size-6" />
+            <span className="hidden font-medium text-[#0F2140] sm:inline">
+              {user.name}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-[#059669]">
+              {user.role}
+            </span>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          {isAllowed ? children : null}
+        </main>
       </div>
     </div>
   );

@@ -1,11 +1,23 @@
 import { NextResponse } from "next/server";
 import { authDb } from "@/lib/auth";
+import { getServerSession } from "@/lib/auth-session";
 import { UserRole } from "@/shared/enums";
 
 const VALID_ROLES = new Set<string>(Object.values(UserRole));
 
 export async function GET(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+    if (session.user.role !== UserRole.ADMIN) {
+      return NextResponse.json(
+        { error: "Forbidden: Admin access required" },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim() ?? "";
     const roleFilter = searchParams.get("role")?.trim() ?? "";

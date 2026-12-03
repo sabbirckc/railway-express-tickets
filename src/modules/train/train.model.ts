@@ -12,13 +12,18 @@ export interface Train {
   totalCoaches: number;
   totalSeats: number;
   isActive: boolean;
+  createdBy: string;
+  createdByName?: string;
+  createdByEmail?: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export type CreateTrainInput = Omit<Train, '_id' | 'createdAt' | 'updatedAt'>;
 
-export type UpdateTrainInput = Partial<CreateTrainInput>;
+export type UpdateTrainInput = Partial<
+  Omit<CreateTrainInput, 'createdBy' | 'createdByName' | 'createdByEmail'>
+>;
 
 export function getTrainsCollection(db: Db): Collection<Train> {
   return db.collection<Train>(TRAINS_COLLECTION);
