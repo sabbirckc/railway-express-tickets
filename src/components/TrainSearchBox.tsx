@@ -11,6 +11,7 @@ import {
   Plus,
   Search,
   Users,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
@@ -121,15 +122,27 @@ export function TrainSearchBox({
             <MapPin className="size-3 text-[#0F2140]" />
             From Station
           </label>
-          <input
-            id="from-station"
-            type="text"
-            list="station-suggestions"
-            value={fromStation}
-            onChange={(e) => setFromStation(e.target.value)}
-            placeholder="e.g. Dhaka"
-            className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
-          />
+          <div className="flex items-center gap-1">
+            <input
+              id="from-station"
+              type="text"
+              list="station-suggestions"
+              value={fromStation}
+              onChange={(e) => setFromStation(e.target.value)}
+              placeholder="Any origin (e.g. Dhaka)"
+              className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+            />
+            {fromStation && (
+              <button
+                type="button"
+                onClick={() => setFromStation("")}
+                aria-label="Clear origin station"
+                className="rounded p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Swap Button */}
@@ -161,15 +174,27 @@ export function TrainSearchBox({
             <MapPin className="size-3 text-[#059669]" />
             To Station
           </label>
-          <input
-            id="to-station"
-            type="text"
-            list="station-suggestions"
-            value={toStation}
-            onChange={(e) => setToStation(e.target.value)}
-            placeholder="e.g. Chattogram"
-            className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
-          />
+          <div className="flex items-center gap-1">
+            <input
+              id="to-station"
+              type="text"
+              list="station-suggestions"
+              value={toStation}
+              onChange={(e) => setToStation(e.target.value)}
+              placeholder="Any destination (e.g. Chattogram)"
+              className="w-full bg-transparent text-sm font-semibold text-[#0F2140] placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+            />
+            {toStation && (
+              <button
+                type="button"
+                onClick={() => setToStation("")}
+                aria-label="Clear destination station"
+                className="rounded p-0.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <datalist id="station-suggestions">

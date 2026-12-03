@@ -190,7 +190,7 @@ export function SearchPageBox() {
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[#0F2140]">
                   <MapPin className="size-3.5 text-[#059669]" />
-                  {from} &rarr; {to}
+                  {from || "Any Origin"} &rarr; {to || "Any Destination"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="size-3.5 text-slate-400" />
@@ -225,7 +225,8 @@ export function SearchPageBox() {
                   <TrainFront className="size-6" />
                 </span>
                 <p className="mt-3 text-sm font-semibold text-[#0F2140]">
-                  No trains found for {from} &rarr; {to}
+                  No trains found for {from || "Any Origin"} &rarr;{" "}
+                  {to || "Any Destination"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   Try another route or adjust your seat count.
